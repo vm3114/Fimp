@@ -1,535 +1,441 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Football Impostor ⚽</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Football Impostor — Client</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    body{font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; padding:16px; background:#0f172a; color:#e6eef8}
+    .panel{background:#0b1220;border-radius:10px;padding:12px;margin:8px 0;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .row > *{flex:1;min-width:120px}
+    input,select,button{padding:8px;border-radius:8px;border:1px solid #253146;background:#071028;color:inherit;font-size:14px}
+    button{cursor:pointer;flex:none}
+    button:disabled{opacity:0.5;cursor:not-allowed}
+    #players{min-height:48px}
+    .player{padding:6px;border-radius:6px;margin:4px 0;background:#081425}
+    .host-badge{font-weight:700;color:#ffd166;margin-left:8px}
+    #chatlog{height:220px;overflow:auto;background:#071728;padding:8px;border-radius:8px}
+    .sys{color:#9fb0c8;white-space:pre-line}
+    .msg{margin:6px 0}
+    .me{color:#a3ffcf}
+    .role{margin-top:8px;padding:8px;border-radius:6px;background:#061220;white-space:pre-line}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .host-only{display:none}
+    .host-controls .host-only{display:inline-block}
+    small{color:#96a6b8}
     
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      min-height: 100vh;
-      color: #333;
-      padding: 20px;
-    }
-    
-    .container {
-      max-width: 800px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 15px;
-      padding: 30px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-      backdrop-filter: blur(10px);
-    }
-    
-    h1 {
-      text-align: center;
-      color: #2c3e50;
-      margin-bottom: 30px;
-      font-size: 2.5em;
-      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-      background: linear-gradient(45deg, #27ae60, #2ecc71);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    
-    .section {
-      background: #fff;
-      border-radius: 12px;
-      padding: 25px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-      border: 1px solid #e1e8ed;
-    }
-    
-    .section h3 {
-      color: #2c3e50;
-      margin-bottom: 15px;
-      font-size: 1.3em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    
-    .section h3::before {
-      content: '';
-      width: 4px;
-      height: 20px;
-      background: linear-gradient(45deg, #3498db, #2980b9);
-      border-radius: 2px;
-    }
-    
-    /* Join Section */
-    #join {
-      text-align: center;
-    }
-    
-    .join-form {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      max-width: 400px;
-      margin: 0 auto;
-    }
-    
-    input {
-      padding: 15px 20px;
-      border: 2px solid #e1e8ed;
-      border-radius: 10px;
-      font-size: 16px;
-      transition: all 0.3s ease;
-      background: #fafbfc;
-    }
-    
-    input:focus {
-      outline: none;
-      border-color: #3498db;
-      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
-      background: white;
-    }
-    
-    button {
-      padding: 15px 25px;
-      border: none;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    
-    .btn-primary {
-      background: linear-gradient(45deg, #3498db, #2980b9);
-      color: white;
-    }
-    
-    .btn-success {
-      background: linear-gradient(45deg, #27ae60, #2ecc71);
-      color: white;
-    }
-    
-    .btn-warning {
-      background: linear-gradient(45deg, #f39c12, #e67e22);
-      color: white;
-    }
-    
-    .btn-danger {
-      background: linear-gradient(45deg, #e74c3c, #c0392b);
-      color: white;
-    }
-    
-    button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-    }
-    
-    button:active {
-      transform: translateY(0);
-    }
-    
-    /* Game Section */
-    #game {
-      display: none;
-    }
-    
-    #players {
-      list-style: none;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-    
-    #players li {
-      background: linear-gradient(45deg, #3498db, #2980b9);
-      color: white;
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-weight: 600;
-      font-size: 0.9em;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-    
-    .phase-info {
-      background: #e8f4fd;
-      border: 2px solid #3498db;
-      border-radius: 8px;
-      padding: 15px;
-      margin: 15px 0;
-      text-align: center;
-      font-weight: 600;
-      color: #2980b9;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    
-    #role {
-      background: #fff3cd;
-      border: 2px solid #ffc107;
-      border-radius: 10px;
-      padding: 20px;
-      margin: 15px 0;
-      text-align: center;
-      font-size: 1.1em;
-      font-weight: 600;
-      color: #856404;
-      min-height: 50px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    
-    .game-controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    
-    .vote-section {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    
-    select {
-      padding: 12px 15px;
-      border: 2px solid #e1e8ed;
-      border-radius: 8px;
-      font-size: 16px;
-      background: white;
-      min-width: 200px;
-    }
-    
-    select:focus {
-      outline: none;
-      border-color: #3498db;
-    }
-    
-    #result {
-      background: #f8f9fa;
-      border: 1px solid #dee2e6;
-      border-radius: 8px;
-      padding: 15px;
-      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-      font-size: 14px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      max-height: 300px;
-      overflow-y: auto;
-      color: #495057;
-    }
-    
-    #chat {
-      border: 2px solid #e1e8ed;
-      border-radius: 10px;
-      height: 250px;
-      overflow-y: auto;
-      padding: 15px;
-      margin-bottom: 15px;
-      background: #fafbfc;
-      font-family: 'Segoe UI', sans-serif;
-    }
-    
-    #chat::-webkit-scrollbar {
-      width: 6px;
-    }
-    
-    #chat::-webkit-scrollbar-track {
-      background: #f1f1f1;
-      border-radius: 3px;
-    }
-    
-    #chat::-webkit-scrollbar-thumb {
-      background: #c1c1c1;
-      border-radius: 3px;
-    }
-    
-    #chat p {
-      margin: 8px 0;
-      padding: 8px 12px;
-      border-radius: 6px;
-      line-height: 1.4;
-      background: white;
-      border-left: 4px solid #3498db;
-    }
-    
-    .chat-input {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
-    
-    #chatInput {
-      flex: 1;
-      border-radius: 25px;
-    }
-    
-    /* Responsive Design */
+    /* Responsive design */
     @media (max-width: 768px) {
-      body {
-        padding: 10px;
-      }
-      
-      .container {
-        padding: 20px;
-      }
-      
-      h1 {
-        font-size: 2em;
-      }
-      
-      .game-controls {
-        flex-direction: column;
-      }
-      
-      button {
-        width: 100%;
-      }
-      
-      .vote-section {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      
-      select {
-        min-width: auto;
-      }
-      
-      #players {
-        justify-content: center;
-      }
-      
-      .chat-input {
-        flex-direction: column;
-      }
-      
-      #chatInput {
-        width: 100%;
-      }
+      .panel.row{flex-direction:column}
+      .panel.row > div{margin-left:0!important;margin-top:12px}
+      .controls{justify-content:center}
+      .row{flex-direction:column}
+      .row > *{min-width:unset}
+      body{padding:8px}
     }
     
     @media (max-width: 480px) {
-      h1 {
-        font-size: 1.8em;
-      }
-      
-      .section {
-        padding: 15px;
-      }
-      
-      input, button, select {
-        padding: 12px 15px;
-        font-size: 14px;
-      }
+      h2{font-size:1.2em;text-align:center}
+      .controls button, .controls select{flex:1;min-width:100px}
+      #chatlog{height:180px}
+      input, button, select{padding:10px;font-size:16px}
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>⚽ Football Impostor</h1>
-
-    <!-- Join Section -->
-    <div id="join" class="section">
-      <h3>🚪 Join Game</h3>
-      <div class="join-form">
-        <input id="room" placeholder="Room code" type="text">
-        <input id="username" placeholder="Your name" type="text">
-        <button onclick="join()" class="btn-primary">Join Room</button>
+  <h2>Football Impostor — WebSocket Client</h2>
+  <div class="panel">
+    <div class="row">
+      <input id="room" placeholder="Enter lobby code (e.g. GAME123)" />
+      <input id="username" placeholder="Your username" />
+      <button id="connectBtn">Connect</button>
+      <button id="disconnectBtn" disabled>Disconnect</button>
+    </div>
+    <small>WS path: <code>/ws/{room}/{username}</code></small>
+  </div>
+  <div class="panel row">
+    <div style="flex:1 1 320px;">
+      <h4>Players <span id="hostLabel" style="font-size:12px;color:#9fb0c8"></span></h4>
+      <div id="players"></div>
+      <div class="controls" id="gameControls">
+        <button id="startBtn" class="host-only" disabled>Start Game</button>
+        <button id="startVoteBtn" class="host-only" disabled>Start Voting</button>
+        <button id="newRoundBtn" class="host-only" disabled>New Round</button>
+        <select id="transferSelect" class="host-only">
+          <option value="">Select player...</option>
+        </select>
+        <button id="transferBtn" class="host-only" disabled>Transfer Host</button>
+        <select id="voteSelect">
+          <option value="">Vote for player...</option>
+        </select>
+        <button id="voteBtn" disabled>Cast Vote</button>
       </div>
     </div>
-
-    <!-- Game UI -->
-    <div id="game">
-      <!-- Players Section -->
-      <div class="section">
-        <h3>👥 Players</h3>
-        <ul id="players"></ul>
-        <div class="phase-info">
-          Phase: <span id="phase">-</span>
-        </div>
-        <div id="role"></div>
-      </div>
-
-      <!-- Game Controls -->
-      <div class="section">
-        <h3>🎮 Game Controls</h3>
-        <div class="game-controls">
-          <button onclick="startGame()" class="btn-success">Start Game</button>
-          <button onclick="startVoting()" class="btn-warning">Start Voting</button>
-          <button onclick="newRound()" class="btn-primary">New Round</button>
-        </div>
-      </div>
-
-      <!-- Voting Section -->
-      <div class="section">
-        <h3>🗳️ Vote</h3>
-        <div class="vote-section">
-          <select id="voteTarget">
-            <option value="">Choose player...</option>
-          </select>
-          <button onclick="castVote()" class="btn-danger">Cast Vote</button>
-        </div>
-      </div>
-
-      <!-- Results Section -->
-      <div class="section">
-        <h3>📊 Game Result</h3>
-        <pre id="result"></pre>
-      </div>
-
-      <!-- Chat Section -->
-      <div class="section">
-        <h3>💬 Chat</h3>
-        <div id="chat"></div>
-        <div class="chat-input">
-          <input id="chatInput" placeholder="Say something..." onkeydown="if(event.key==='Enter')sendChat()" type="text">
-          <button onclick="sendChat()" class="btn-primary">Send</button>
-        </div>
+    <div style="flex:1 1 360px; margin-left:12px;">
+      <h4>Game Info</h4>
+      <div id="roleBox" class="role">Not connected</div>
+      <h4>Chat</h4>
+      <div id="chatlog"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+        <input id="chatInput" placeholder="Type your message..." style="flex:1;min-width:200px" />
+        <button id="sendBtn" disabled>Send</button>
       </div>
     </div>
   </div>
-
   <script>
-    let ws;
-    let myName;
-    let myRoom;
-
-    function join() {
-      myRoom = document.getElementById("room").value.trim();
-      myName = document.getElementById("username").value.trim();
-      if (!myRoom || !myName) {
-        alert("Enter room and username");
-        return;
-      }
-
-      let protocol = window.location.protocol === "https:" ? "wss" : "ws";
-      let wsUrl = `${protocol}://${window.location.host}/ws/${myRoom}/${myName}`;
-      ws = new WebSocket(wsUrl);
-
-      ws.onopen = () => {
-        document.getElementById("join").style.display = "none";
-        document.getElementById("game").style.display = "block";
-        logChat("System", "Connected to room " + myRoom);
-      };
-
-      ws.onmessage = (ev) => {
-        const msg = JSON.parse(ev.data);
-        handleMessage(msg);
-      };
-
-      ws.onclose = () => {
-        logChat("System", "Disconnected.");
-      };
+    let ws = null;
+    let currentUser = '';
+    let currentHost = '';
+    let currentPhase = 'lobby';
+    
+    const connectBtn = document.getElementById('connectBtn');
+    const disconnectBtn = document.getElementById('disconnectBtn');
+    const roomInput = document.getElementById('room');
+    const userInput = document.getElementById('username');
+    const playersDiv = document.getElementById('players');
+    const chatlog = document.getElementById('chatlog');
+    const chatInput = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const startBtn = document.getElementById('startBtn');
+    const startVoteBtn = document.getElementById('startVoteBtn');
+    const newRoundBtn = document.getElementById('newRoundBtn');
+    const transferSelect = document.getElementById('transferSelect');
+    const transferBtn = document.getElementById('transferBtn');
+    const voteSelect = document.getElementById('voteSelect');
+    const voteBtn = document.getElementById('voteBtn');
+    const roleBox = document.getElementById('roleBox');
+    const hostLabel = document.getElementById('hostLabel');
+    const gameControls = document.getElementById('gameControls');
+    
+    function logSys(msg){
+      const el = document.createElement('div'); 
+      el.className='sys msg'; 
+      el.textContent = msg; 
+      chatlog.appendChild(el); 
+      chatlog.scrollTop = chatlog.scrollHeight; 
     }
-
-
-    function handleMessage(msg) {
-      if (msg.type === "system") {
-        logChat("System", msg.message);
-      }
-      else if (msg.type === "chat") {
-        logChat(msg.from, msg.message);
-      }
-      else if (msg.type === "players") {
-        let ul = document.getElementById("players");
-        ul.innerHTML = "";
-        msg.players.forEach(p => {
-          let li = document.createElement("li");
-          li.textContent = p;
-          ul.appendChild(li);
-        });
-
-        document.getElementById("phase").textContent = msg.phase;
-
-        // update vote dropdown
-        let sel = document.getElementById("voteTarget");
-        sel.innerHTML = '<option value="">Choose player...</option>';
-        msg.players.forEach(p => {
-          if (p !== myName) {
-            let opt = document.createElement("option");
-            opt.value = p;
-            opt.textContent = p;
-            sel.appendChild(opt);
-          }
-        });
-      }
-      else if (msg.type === "role") {
-        document.getElementById("role").textContent = msg.message;
-      }
-      else if (msg.type === "game_started") {
-        logChat("System", msg.message);
-      }
-      else if (msg.type === "vote_update") {
-        logChat("System", `${msg.from} has voted (${msg.votes_count} total).`);
-      }
-      else if (msg.type === "reveal") {
-        let res = document.getElementById("result");
-        res.textContent = JSON.stringify(msg, null, 2);
-      }
-      else if (msg.type === "reset") {
-        document.getElementById("role").textContent = "";
-        document.getElementById("result").textContent = "";
-        logChat("System", msg.message);
-      }
-      else if (msg.type === "error") {
-        alert("Error: " + msg.message);
+    
+    function logChat(from, msg){ 
+      const el = document.createElement('div'); 
+      el.className='msg'; 
+      el.innerHTML = '<strong>'+escapeHtml(from)+':</strong> '+escapeHtml(msg); 
+      chatlog.appendChild(el); 
+      chatlog.scrollTop = chatlog.scrollHeight; 
+    }
+    
+    function escapeHtml(s){ 
+      return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;' }[c])); 
+    }
+    
+    function setConnected(connected){
+      connectBtn.disabled = connected;
+      disconnectBtn.disabled = !connected;
+      sendBtn.disabled = !connected;
+      
+      if(connected) {
+        updateHostControls();
+      } else {
+        startBtn.disabled = true;
+        startVoteBtn.disabled = true;
+        newRoundBtn.disabled = true;
+        transferBtn.disabled = true;
+        voteBtn.disabled = true;
       }
     }
-
-    function sendChat() {
-      let inp = document.getElementById("chatInput");
-      let text = inp.value.trim();
-      if (!text) return;
-      ws.send(JSON.stringify({type:"chat", message:text}));
-      inp.value = "";
+    
+    function updateHostControls(){
+      const isHost = currentUser && currentHost && currentUser === currentHost;
+      const isConnected = ws && ws.readyState === WebSocket.OPEN;
+      
+      console.log('updateHostControls:', {currentUser, currentHost, isHost, isConnected, currentPhase});
+      
+      if(isHost && isConnected){
+        gameControls.classList.add('host-controls');
+        
+        // Enable buttons based on current phase
+        switch(currentPhase) {
+          case 'lobby':
+            startBtn.disabled = false;
+            startVoteBtn.disabled = true;
+            newRoundBtn.disabled = false;
+            break;
+          case 'playing':
+            startBtn.disabled = true;
+            startVoteBtn.disabled = false;  // Enable start voting in playing phase
+            newRoundBtn.disabled = false;
+            break;
+          case 'voting':
+            startBtn.disabled = true;
+            startVoteBtn.disabled = true;
+            newRoundBtn.disabled = false;
+            break;
+          default:
+            startBtn.disabled = false;
+            startVoteBtn.disabled = false;
+            newRoundBtn.disabled = false;
+        }
+        
+        transferBtn.disabled = false;
+      } else {
+        gameControls.classList.remove('host-controls');
+        startBtn.disabled = true;
+        startVoteBtn.disabled = true;
+        newRoundBtn.disabled = true;
+        transferBtn.disabled = true;
+      }
+      
+      // Voting button for all players
+      voteBtn.disabled = (currentPhase !== 'voting' || !isConnected);
     }
-
-    function startGame() {
-      ws.send(JSON.stringify({type:"start"}));
-    }
-
-    function startVoting() {
-      ws.send(JSON.stringify({type:"start_voting"}));
-    }
-
-    function castVote() {
-      let target = document.getElementById("voteTarget").value;
-      if (!target) return;
-      ws.send(JSON.stringify({type:"vote", target: target}));
-    }
-
-    function newRound() {
-      ws.send(JSON.stringify({type:"new_round"}));
-    }
-
-    function logChat(sender, text) {
-      let div = document.getElementById("chat");
-      let p = document.createElement("p");
-      p.textContent = `${sender}: ${text}`;
-      div.appendChild(p);
-      div.scrollTop = div.scrollHeight;
-    }
-
-    // Add Enter key support for room input
-    document.getElementById("room").addEventListener("keypress", function(e) {
-      if (e.key === "Enter") join();
+    
+    // Enter key support
+    chatInput.addEventListener('keypress', (e)=>{
+      if(e.key === 'Enter' && !sendBtn.disabled) {
+        sendBtn.click();
+      }
     });
     
-    document.getElementById("username").addEventListener("keypress", function(e) {
-      if (e.key === "Enter") join();
+    roomInput.addEventListener('keypress', (e)=>{
+      if(e.key === 'Enter') {
+        connectBtn.click();
+      }
     });
+    
+    userInput.addEventListener('keypress', (e)=>{
+      if(e.key === 'Enter') {
+        connectBtn.click();
+      }
+    });
+    
+    connectBtn.addEventListener('click', ()=>{
+      const room = roomInput.value.trim();
+      const user = userInput.value.trim();
+      if(!room || !user){ 
+        alert('Please enter both room code and username'); 
+        return; 
+      }
+      currentUser = user;
+      
+      const proto = (location.protocol === 'https:') ? 'wss' : 'ws';
+      const host = location.host;
+      const url = `${proto}://${host}/ws/${encodeURIComponent(room)}/${encodeURIComponent(user)}`;
+      
+      ws = new WebSocket(url);
+      ws.addEventListener('open', ()=>{
+        setConnected(true);
+        logSys('Connected to ' + room);
+        roleBox.textContent = 'Connected — waiting for game to start...';
+      });
+      
+      ws.addEventListener('message', (ev)=>{
+        let data;
+        try{ 
+          data = JSON.parse(ev.data); 
+        } catch(e){ 
+          console.error('Invalid JSON received:', ev.data); 
+          return; 
+        }
+        handleMsg(data);
+      });
+      
+      ws.addEventListener('close', ()=>{
+        setConnected(false);
+        logSys('Disconnected from server');
+        roleBox.textContent = 'Disconnected';
+        clearPlayersUI();
+        currentUser = '';
+        currentHost = '';
+        currentPhase = 'lobby';
+      });
+      
+      ws.addEventListener('error', (e)=>{ 
+        console.error('WebSocket error:', e); 
+        logSys('Connection error occurred');
+      });
+    });
+    
+    disconnectBtn.addEventListener('click', ()=>{ 
+      if(ws) ws.close(); 
+    });
+    
+    sendBtn.addEventListener('click', ()=>{
+      const text = chatInput.value.trim(); 
+      if(!text) return; 
+      send({type:'chat', message:text}); 
+      chatInput.value='';
+    });
+    
+    startBtn.addEventListener('click', ()=> send({type:'start'}));
+    startVoteBtn.addEventListener('click', ()=> send({type:'start_voting'}));
+    newRoundBtn.addEventListener('click', ()=> send({type:'new_round'}));
+    
+    transferBtn.addEventListener('click', ()=>{
+      const t = transferSelect.value; 
+      if(!t) { 
+        alert('Please select a player to transfer host to'); 
+        return; 
+      } 
+      send({type:'transfer_host', target:t});
+    });
+    
+    voteBtn.addEventListener('click', ()=>{
+      const t = voteSelect.value; 
+      if(!t){ 
+        alert('Please select a player to vote for'); 
+        return; 
+      } 
+      send({type:'vote', target:t});
+    });
+    
+    function send(obj){ 
+      if(!ws || ws.readyState !== WebSocket.OPEN){ 
+        alert('Not connected to server'); 
+        return; 
+      } 
+      ws.send(JSON.stringify(obj)); 
+    }
+    
+    function handleMsg(d){
+      switch(d.type){
+        case 'system': 
+          logSys(d.message); 
+          break;
+          
+        case 'players': 
+          updatePlayers(d.players, d.host, d.phase); 
+          break;
+          
+        case 'chat': 
+          logChat(d.from, d.message); 
+          break;
+          
+        case 'role': 
+          handleRole(d); 
+          break;
+          
+        case 'game_started': 
+          logSys(d.message); 
+          currentPhase = 'playing';
+          updateHostControls();
+          break;
+          
+        case 'vote_update': 
+          logSys(`${d.from} voted — ${d.votes_count} votes cast so far`); 
+          break;
+          
+        case 'voting_started':
+          logSys(d.message || 'Voting phase has started!');
+          currentPhase = 'voting';
+          updateHostControls();
+          break;
+          
+        case 'reveal': 
+          handleReveal(d); 
+          currentPhase = 'finished';
+          updateHostControls();
+          break;
+          
+        case 'reset': 
+          logSys(d.message); 
+          roleBox.textContent='Back to lobby — waiting for game to start...'; 
+          currentPhase = 'lobby';
+          updateHostControls();
+          break;
+          
+        case 'error': 
+          logSys('Error: '+(d.message||'Unknown error occurred')); 
+          break;
+          
+        default: 
+          console.log('Unhandled message type:', d); 
+          break;
+      }
+    }
+    
+    function handleRole(d){
+      if(d.role === 'impostor'){
+        roleBox.innerHTML = `<strong>🎭 Role: IMPOSTOR</strong>\nYou do NOT see the footballer name.\nBlend in and avoid detection!`;
+      } else {
+        roleBox.innerHTML = `<strong>⚽ Role: PLAYER</strong>\nYour footballer: <em>${escapeHtml(d.word||'Unknown')}</em>\nFind the impostor who doesn't know this name!`;
+      }
+    }
+    
+    function handleReveal(d){
+      let resultText = `\n\n🎯 GAME RESULT\n`;
+      resultText += `Result: ${d.result}\n\n`;
+      
+      if(d.tally) {
+        resultText += `📊 Vote Tally:\n`;
+        const tally = typeof d.tally === 'string' ? JSON.parse(d.tally) : d.tally;
+        Object.entries(tally).forEach(([player, votes]) => {
+          resultText += `${player}: ${votes} vote${votes !== 1 ? 's' : ''}\n`;
+        });
+        resultText += '\n';
+      }
+      
+      resultText += `🎭 The Impostor was: ${d.impostor || 'Unknown'}\n`;
+      if(d.word) {
+        resultText += `⚽ The footballer was: ${d.word}`;
+      }
+      
+      logSys(resultText);
+    }
+    
+    function clearPlayersUI(){ 
+      playersDiv.innerHTML=''; 
+      transferSelect.innerHTML='<option value="">Select player...</option>'; 
+      voteSelect.innerHTML='<option value="">Vote for player...</option>'; 
+      hostLabel.textContent=''; 
+    }
+    
+    function updatePlayers(list, host, phase){
+      playersDiv.innerHTML=''; 
+      transferSelect.innerHTML='<option value="">Select player...</option>'; 
+      voteSelect.innerHTML='<option value="">Vote for player...</option>';
+      
+      currentHost = host;
+      currentPhase = phase || 'lobby';
+      hostLabel.textContent = host ? `(Host: ${host})` : '';
+      
+      list.forEach(p=>{
+        const el = document.createElement('div'); 
+        el.className='player'; 
+        el.textContent = p;
+        
+        if(p === host){ 
+          const badge = document.createElement('span'); 
+          badge.className = 'host-badge'; 
+          badge.textContent = ' 👑 HOST'; 
+          el.appendChild(badge); 
+        }
+        
+        playersDiv.appendChild(el);
+        
+        if(p !== currentUser) {
+          const opt1 = document.createElement('option'); 
+          opt1.value = p; 
+          opt1.textContent = p; 
+          transferSelect.appendChild(opt1);
+        }
+        
+        if(p !== currentUser) {
+          const opt2 = document.createElement('option'); 
+          opt2.value = p; 
+          opt2.textContent = p; 
+          voteSelect.appendChild(opt2);
+        }
+      });
+      
+      updateHostControls();
+      
+      const currentRole = roleBox.innerHTML;
+      if(currentRole.includes('Role:')){
+        roleBox.innerHTML = `<strong>📍 Phase: ${currentPhase.toUpperCase()}</strong>\n\n${currentRole}`;
+      } else {
+        roleBox.innerHTML = `<strong>📍 Phase: ${currentPhase.toUpperCase()}</strong>\n${currentRole}`;
+      }
+    }
   </script>
 </body>
 </html>
